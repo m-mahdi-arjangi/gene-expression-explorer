@@ -1,13 +1,13 @@
-﻿"""Unit tests for GSE273926 supplementary extraction."""
+"""Unit tests for GSE273926 supplementary extraction."""
 
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 from openpyxl import Workbook
-from unittest.mock import patch
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR / "src"))
@@ -61,6 +61,32 @@ class SupplementaryExtractionTests(unittest.TestCase):
         self.fastq_names = [
             f"file_{index:02d}.fastq"
             for index in range(1, 15)
+        ]
+
+        # The order here follows the 14 sample columns in Table S4:
+        # U (three replicates per condition), D (two per condition),
+        # and FD (two per condition). Replicate numbers are biological
+        # replicate labels; experiment_round is an independent experiment
+        # assignment and must not be derived from replicate arithmetic.
+        self.sample_design = [
+            # U_WW_1-1, U_WW_2-1, U_WW_2-2
+            ("undigested", "control", 1, "experiment_1"),
+            ("undigested", "control", 2, "experiment_2"),
+            ("undigested", "control", 3, "experiment_2"),
+            # U_MD_1-1, U_MD_2-1, U_MD_2-2
+            ("undigested", "mild_drought", 1, "experiment_1"),
+            ("undigested", "mild_drought", 2, "experiment_2"),
+            ("undigested", "mild_drought", 3, "experiment_2"),
+            # D_WW_1, D_WW_2, D_MD_1, D_MD_2
+            ("digested", "control", 1, "experiment_1"),
+            ("digested", "control", 2, "experiment_2"),
+            ("digested", "mild_drought", 1, "experiment_1"),
+            ("digested", "mild_drought", 2, "experiment_2"),
+            # FD_WW_1, FD_WW_2, FD_MD_1, FD_MD_2
+            ("fixed_digested", "control", 1, "experiment_1"),
+            ("fixed_digested", "control", 2, "experiment_2"),
+            ("fixed_digested", "mild_drought", 1, "experiment_1"),
+            ("fixed_digested", "mild_drought", 2, "experiment_2"),
         ]
 
         self.write_s4_workbook()
@@ -184,7 +210,8 @@ class SupplementaryExtractionTests(unittest.TestCase):
 
         metadata_records = []
 
-        for index in range(14):
+        for index, design in enumerate(self.sample_design):
+            preparation, condition, replicate, experiment_round = design
             gsm = f"GSM{index + 1:05d}"
 
             values = [
@@ -194,31 +221,13 @@ class SupplementaryExtractionTests(unittest.TestCase):
 
             matrix[gsm] = values
 
-            if index < 6:
-                preparation = "undigested"
-            elif index < 10:
-                preparation = "digested"
-            else:
-                preparation = "fixed_digested"
-
-            if index in (0, 1, 2, 6, 7, 10, 11):
-                condition = "control"
-            else:
-                condition = "mild_drought"
-
-            replicate = index % 3 + 1
-
             metadata_records.append({
                 "sample_id": gsm,
                 "condition": condition,
                 "preparation": preparation,
                 "replicate": replicate,
                 "fastq_filename": self.fastq_names[index],
-                "experiment_round": (
-                    "experiment_1"
-                    if replicate == 1
-                    else "experiment_2"
-                ),
+                "experiment_round": experiment_round,
             })
 
         pd.DataFrame(matrix).to_csv(
@@ -445,6 +454,33 @@ class SupplementaryExtractionTests(unittest.TestCase):
         self.assertEqual(
             mapping.iloc[0]["condition"],
             "control",
+        )
+
+        expected_replicates_and_rounds = [
+            (1, "experiment_1"),
+            (2, "experiment_2"),
+            (3, "experiment_2"),
+            (1, "experiment_1"),
+            (2, "experiment_2"),
+            (3, "experiment_2"),
+            (1, "experiment_1"),
+            (2, "experiment_2"),
+            (1, "experiment_1"),
+            (2, "experiment_2"),
+            (1, "experiment_1"),
+            (2, "experiment_2"),
+            (1, "experiment_1"),
+            (2, "experiment_2"),
+        ]
+
+        actual_replicates_and_rounds = list(zip(
+            mapping["replicate"],
+            mapping["experiment_round"],
+        ))
+
+        self.assertEqual(
+            actual_replicates_and_rounds,
+            expected_replicates_and_rounds,
         )
 
     def test_rejects_sample_expression_mismatch(self):

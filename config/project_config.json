@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "paths": {
+    "gse24177": {
+      "raw_series_matrix": "data/raw/GSE24177_series_matrix.txt.gz",
+      "platform_annotation": "data/raw/GPL10948_family.soft.gz",
+      "expression_matrix": "data/processed/GSE24177_expression.csv",
+      "sample_metadata": "data/metadata/sample_metadata.csv",
+      "limma_results": "results/limma_early_drought_results.csv",
+      "limma_annotated_results": "results/limma_early_drought_annotated.csv",
+      "exploratory_figures_dir": "results/figures"
+    },
+    "gse273926": {
+      "preparation_workbook": "data/supplementary/GSE273926/GSE273926_TenorioBerrio_2024_processed.xlsx",
+      "normalized_expression_all_samples": "data/processed/GSE273926/GSE273926_normalized_counts_all_samples.csv",
+      "normalized_expression_undigested": "data/processed/GSE273926/GSE273926_normalized_counts_undigested.csv",
+      "sample_metadata": "data/metadata/GSE273926_sample_metadata.csv",
+      "leaf_transcriptome_membership": "data/metadata/GSE273926_leaf_transcriptome_membership.csv",
+      "supplementary_s4_workbook": "data/supplementary/GSE273926/NPH-246-840-s010.xlsx",
+      "supplementary_s5_workbook": "data/supplementary/GSE273926/NPH-246-840-s001.xlsx",
+      "article_reference_dir": "results/GSE273926/article_reference",
+      "exploratory_output_dir": "results/GSE273926",
+      "exploratory_figures_dir": "results/GSE273926/figures",
+      "spl7_output_dir": "results/GSE273926/SPL7",
+      "published_table_s5_u": "results/GSE273926/article_reference/article_table_s5_U.csv"
+    },
+    "cross_study": {
+      "output_dir": "results/cross_study",
+      "common_identifier_universe": "results/cross_study/common_tested_gene_universe.csv",
+      "conserved_signature": "results/cross_study/conserved_drought_signature_45_genes.csv",
+      "shared_upregulated_genes": "results/cross_study/shared_upregulated_drought_genes_29.csv",
+      "shared_downregulated_genes": "results/cross_study/shared_downregulated_drought_genes_16.csv"
+    },
+    "go_enrichment": {
+      "output_dir": "results/cross_study/GO_enrichment"
+    },
+    "copper_homeostasis": {
+      "output_dir": "results/cross_study/GO_enrichment",
+      "regulon_comparison": "results/cross_study/GO_enrichment/copper_homeostasis_regulon_comparison.csv",
+      "sample_level_comparison": "results/cross_study/GO_enrichment/copper_homeostasis_sample_level.csv"
+    },
+    "ros_metal": {
+      "output_table": "results/cross_study/GO_enrichment/core_ROS_metal_genes.csv"
+    }
+  },
+  "analysis": {
+    "gse24177": {
+      "control_samples": [
+        "GSM596123",
+        "GSM596124"
+      ],
+      "drought_samples": [
+        "GSM596125",
+        "GSM596126"
+      ],
+      "contrast_name": "drought_vs_control",
+      "fdr_method": "BH",
+      "fdr_threshold": 0.05
+    },
+    "gse273926": {
+      "preparation": {
+        "sheet_name": "TenorioBerrio_normalized_counts",
+        "valid_experiment_rounds": [
+          "experiment_1",
+          "experiment_2"
+        ],
+        "sample_definitions": [
+          {
+            "source_column": "Rep1_ww_undigested",
+            "geo_sample_id": "GSM8439682",
+            "condition": "control",
+            "preparation": "undigested",
+            "replicate": 1,
+            "experiment_round": "experiment_1"
+          },
+          {
+            "source_column": "Rep2_ww_undigested",
+            "geo_sample_id": "GSM8439683",
+            "condition": "control",
+            "preparation": "undigested",
+            "replicate": 2,
+            "experiment_round": "experiment_2"
+          },
+          {
+            "source_column": "Rep3_ww_undigested",
+            "geo_sample_id": "GSM8439684",
+            "condition": "control",
+            "preparation": "undigested",
+            "replicate": 3,
+            "experiment_round": "experiment_2"
+          },
+          {
+            "source_column": "Rep1_md_undigested",
+            "geo_sample_id": "GSM8439685",
+            "condition": "mild_drought",
+            "preparation": "undigested",
+            "replicate": 1,
+            "experiment_round": "experiment_1"
+          },
+          {
+            "source_column": "Rep2_md_undigested",
+            "geo_sample_id": "GSM8439686",
+            "condition": "mild_drought",
+            "preparation": "undigested",
+            "replicate": 2,
+            "experiment_round": "experiment_2"
+          },
+          {
+            "source_column": "Rep3_md_undigested",
+            "geo_sample_id": "GSM8439687",
+            "condition": "mild_drought",
+            "preparation": "undigested",
+            "replicate": 3,
+            "experiment_round": "experiment_2"
+          },
+          {
+            "source_column": "Rep1_ww_digested",
+            "geo_sample_id": "GSM8439688",
+            "condition": "control",
+            "preparation": "digested",
+            "replicate": 1,
+            "experiment_round": "experiment_1"
+          },
+          {
+            "source_column": "Rep2_ww_digested",
+            "geo_sample_id": "GSM8439689",
+            "condition": "control",
+            "preparation": "digested",
+            "replicate": 2,
+            "experiment_round": "experiment_2"
+          },
+          {
+            "source_column": "Rep1_md_digested",
+            "geo_sample_id": "GSM8439690",
+            "condition": "mild_drought",
+            "preparation": "digested",
+            "replicate": 1,
+            "experiment_round": "experiment_1"
+          },
+          {
+            "source_column": "Rep2_md_digested",
+            "geo_sample_id": "GSM8439691",
+            "condition": "mild_drought",
+            "preparation": "digested",
+            "replicate": 2,
+            "experiment_round": "experiment_2"
+          },
+          {
+            "source_column": "Rep1_ww_fixed_digested",
+            "geo_sample_id": "GSM8439692",
+            "condition": "control",
+            "preparation": "fixed_digested",
+            "replicate": 1,
+            "experiment_round": "experiment_1"
+          },
+          {
+            "source_column": "Rep2_ww_fixed_digested",
+            "geo_sample_id": "GSM8439693",
+            "condition": "control",
+            "preparation": "fixed_digested",
+            "replicate": 2,
+            "experiment_round": "experiment_2"
+          },
+          {
+            "source_column": "Rep1_md_fixed_digested",
+            "geo_sample_id": "GSM8439694",
+            "condition": "mild_drought",
+            "preparation": "fixed_digested",
+            "replicate": 1,
+            "experiment_round": "experiment_1"
+          },
+          {
+            "source_column": "Rep2_md_fixed_digested",
+            "geo_sample_id": "GSM8439695",
+            "condition": "mild_drought",
+            "preparation": "fixed_digested",
+            "replicate": 2,
+            "experiment_round": "experiment_2"
+          }
+        ]
+      },
+      "primary_comparison": {
+        "preparation": "undigested",
+        "control_condition": "control",
+        "drought_condition": "mild_drought",
+        "control_samples": [
+          "GSM8439682",
+          "GSM8439683",
+          "GSM8439684"
+        ],
+        "drought_samples": [
+          "GSM8439685",
+          "GSM8439686",
+          "GSM8439687"
+        ]
+      },
+      "exploratory": {
+        "log_transform": "log2(x + 1)",
+        "pseudocount": 1.0,
+        "pca_top_variable_genes": 1000,
+        "heatmap_top_variable_genes": 50,
+        "pca_components": 2,
+        "pca_svd_solver": "full"
+      }
+    },
+    "log2fc_reconstruction": {
+      "pseudocount": 1.0,
+      "groups": {
+        "U": {
+          "control_columns": [
+            "U_WW_1-1",
+            "U_WW_2-1",
+            "U_WW_2-2"
+          ],
+          "drought_columns": [
+            "U_MD_1-1",
+            "U_MD_2-1",
+            "U_MD_2-2"
+          ]
+        },
+        "D": {
+          "control_columns": [
+            "D_WW_1",
+            "D_WW_2"
+          ],
+          "drought_columns": [
+            "D_MD_1",
+            "D_MD_2"
+          ]
+        },
+        "FD": {
+          "control_columns": [
+            "FD_WW_1",
+            "FD_WW_2"
+          ],
+          "drought_columns": [
+            "FD_MD_1",
+            "FD_MD_2"
+          ]
+        }
+      }
+    },
+    "cross_study": {
+      "fdr_threshold": 0.05,
+      "gse24177_adjusted_pvalue_column": "adj.P.Val",
+      "gse273926_adjusted_pvalue_column": "P (adj.)",
+      "gene_identifier_column_gse24177": "gene_id",
+      "gene_identifier_column_gse273926": "Gene",
+      "direction_zero_policy": "unresolved"
+    },
+    "go_enrichment": {
+      "api_url": "https://biit.cs.ut.ee/gprofiler/api/gost/profile/",
+      "organism": "athaliana",
+      "significance_threshold": 0.05,
+      "background_file_column": "gene_id"
+    }
+  }
+}

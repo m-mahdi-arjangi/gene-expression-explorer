@@ -1,4 +1,3 @@
-
 """Unit tests for GSE273926 data preparation."""
 
 import sys
@@ -259,7 +258,6 @@ class ValidateExpressionTests(unittest.TestCase):
         ):
             preparation.validate_expression(expression)
 
-
     def test_rejects_non_numeric_expression_values(self):
         expression = self.make_valid_expression()
         column = self.source_columns[0]
@@ -273,7 +271,6 @@ class ValidateExpressionTests(unittest.TestCase):
             "Missing or non-numeric expression values"
         ):
             preparation.validate_expression(expression)
-
 
     def test_rejects_infinite_expression_values(self):
         expression = self.make_valid_expression()
@@ -341,6 +338,72 @@ class CreateMetadataTests(unittest.TestCase):
             ).all()
         )
 
+        expected_replicates = {
+            "GSM8439682": 1,
+            "GSM8439683": 2,
+            "GSM8439684": 3,
+            "GSM8439685": 1,
+            "GSM8439686": 2,
+            "GSM8439687": 3,
+            "GSM8439688": 1,
+            "GSM8439689": 2,
+            "GSM8439690": 1,
+            "GSM8439691": 2,
+            "GSM8439692": 1,
+            "GSM8439693": 2,
+            "GSM8439694": 1,
+            "GSM8439695": 2,
+        }
+
+        actual_replicates = dict(
+            zip(
+                metadata["sample_id"],
+                metadata["replicate"],
+            )
+        )
+
+        self.assertEqual(
+            actual_replicates,
+            expected_replicates,
+        )
+
+        expected_experiment_rounds = {
+            "GSM8439682": "experiment_1",
+            "GSM8439683": "experiment_2",
+            "GSM8439684": "experiment_2",
+            "GSM8439685": "experiment_1",
+            "GSM8439686": "experiment_2",
+            "GSM8439687": "experiment_2",
+            "GSM8439688": "experiment_1",
+            "GSM8439689": "experiment_2",
+            "GSM8439690": "experiment_1",
+            "GSM8439691": "experiment_2",
+            "GSM8439692": "experiment_1",
+            "GSM8439693": "experiment_2",
+            "GSM8439694": "experiment_1",
+            "GSM8439695": "experiment_2",
+        }
+
+        actual_experiment_rounds = dict(
+            zip(
+                metadata["sample_id"],
+                metadata["experiment_round"],
+            )
+        )
+
+        self.assertEqual(
+            actual_experiment_rounds,
+            expected_experiment_rounds,
+        )
+
+        self.assertEqual(
+            metadata["experiment_round"].value_counts().to_dict(),
+            {
+                "experiment_2": 8,
+                "experiment_1": 6,
+            },
+        )
+
     def test_rejects_duplicate_sample_ids(self):
         duplicate_definitions = [
             (
@@ -349,6 +412,7 @@ class CreateMetadataTests(unittest.TestCase):
                 "control",
                 "undigested",
                 1,
+                "experiment_1",
             ),
             (
                 "Run2",
@@ -356,6 +420,7 @@ class CreateMetadataTests(unittest.TestCase):
                 "mild_drought",
                 "undigested",
                 2,
+                "experiment_2",
             ),
         ]
 
@@ -374,6 +439,31 @@ class CreateMetadataTests(unittest.TestCase):
                 "Duplicate GEO sample IDs"
             ):
                 preparation.create_metadata(mapping)
+
+    def test_rejects_invalid_experiment_round(self):
+        invalid_definitions = [
+            (
+                "Run1",
+                "GSM000001",
+                "control",
+                "undigested",
+                1,
+                "experiment_3",
+            ),
+        ]
+
+        with patch.object(
+            preparation,
+            "SAMPLE_DEFINITIONS",
+            invalid_definitions,
+        ):
+            with self.assertRaisesRegex(
+                ValueError,
+                "Invalid experiment round",
+            ):
+                preparation.create_metadata({
+                    "Run1": "run1.fastq.gz",
+                })
 
     def test_rejects_duplicate_fastq_filenames(self):
         mapping = {

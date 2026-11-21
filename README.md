@@ -1,6 +1,6 @@
 # Gene Expression Explorer 🧬
 
-**A Reproducible Bioinformatics Research Project for Exploring Drought-Responsive Gene Expression in *Arabidopsis thaliana*.**
+**A reproducible bioinformatics research project for exploring drought-responsive gene expression in *Arabidopsis thaliana*.**
 
 Gene Expression Explorer is a Python- and R-based bioinformatics project focused on analyzing transcriptomic data, investigating plant responses to environmental stress, and identifying drought-responsive genes through statistical and computational analysis.
 
@@ -42,7 +42,7 @@ Two independent datasets are currently integrated:
 | Organism | *Arabidopsis thaliana* | *Arabidopsis thaliana* |
 | Data type | Microarray | Bulk RNA-seq |
 | GEO platform | GPL10948 | GPL28290 |
-| Main analysis | Limma differential expression | Published differential expression results |
+| Main analysis | Limma differential expression | Published differential expression results and normalized expression analysis |
 | Project role | Initial drought-response study | Independent cross-study comparison |
 
 The two studies provide complementary evidence for investigating drought-responsive gene expression.
@@ -51,7 +51,7 @@ The project follows a staged development approach:
 
 1. Data acquisition and preparation.
 2. Quality control and exploratory analysis.
-3. Differential expression analysis.
+3. Differential expression analysis or validation of published differential expression results, as appropriate to each dataset.
 4. Gene annotation and identifier harmonization.
 5. Cross-study comparison and statistical validation.
 6. Functional enrichment and biological interpretation.
@@ -73,14 +73,14 @@ The project follows a staged development approach:
 | Analysis framework | Bioconductor limma |
 | Total samples in the study | 12 |
 
-The initial analysis focuses on the early response to moderate drought stress at Day 1.
+The initial differential expression analysis focuses on the early response to moderate drought stress at Day 1. This primary Day 1 contrast uses four of the study's 12 samples:
 
 | Experimental Group | GEO Sample IDs | Biological Replicates |
 |---|---|---:|
 | Well-watered control | GSM596123, GSM596124 | 2 |
 | Moderate drought | GSM596125, GSM596126 | 2 |
 
-The Day 1 comparison is used for the initial differential expression analysis.
+The remaining samples represent other time points or drought-response stages in the study and are not part of this initial Day 1 contrast.
 
 ### Dataset 2: GSE273926
 
@@ -94,7 +94,7 @@ The Day 1 comparison is used for the initial differential expression analysis.
 | Sequencing platform | DNBSEQ-G400 |
 | Total GEO samples | 14 |
 | Primary comparison | Well-watered vs. mild drought |
-| Primary samples | 6 |
+| Primary samples | 6 undigested samples |
 | Biological replicates per group | 3 |
 
 The primary cross-study comparison uses the three well-watered and three mild-drought undigested leaf samples:
@@ -108,7 +108,7 @@ The project preserves the distinction between undigested, digested, and fixed-di
 
 **Important distinction:** Although the associated research article investigates single-cell transcriptomics, GSE273926 contains bulk RNA-seq data. The associated single-cell dataset is deposited separately under [GSE273033](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE273033).
 
-The project uses published normalized expression data and supplementary differential expression results. It does not independently rerun a count-based differential expression analysis using normalized expression values.
+The project uses published normalized expression data and supplementary differential expression results. The normalized expression values are not treated as raw counts and are not used to run a new count-based differential expression analysis.
 
 ---
 
@@ -133,16 +133,18 @@ The project uses published normalized expression data and supplementary differen
 - Perform Principal Component Analysis (PCA).
 - Generate sample correlation matrices.
 - Visualize gene expression profiles.
-- Investigate potential batch and experimental effects.
+- Summarize PCA coordinates by experimental condition and experiment round for GSE273926.
+- Investigate potential experimental and batch-related effects without assuming that an observed separation is necessarily a batch effect.
 
 ### Differential Expression Analysis
 
-- Perform differential expression analysis using the Bioconductor `limma` package.
+- Perform differential expression analysis using the Bioconductor `limma` package for the GSE24177 microarray comparison.
 - Estimate expression differences between experimental conditions.
 - Calculate moderated statistical significance.
-- Apply Benjamini-Hochberg multiple testing correction.
+- Apply Benjamini-Hochberg multiple-testing correction.
 - Identify upregulated and downregulated probes.
 - Annotate probes with gene identifiers and descriptions.
+- Extract and assess published differential expression results for GSE273926 rather than rerunning count-based differential expression on normalized values.
 
 ### Cross-study Validation
 
@@ -162,7 +164,7 @@ The project uses published normalized expression data and supplementary differen
 - Calculate Pearson and Spearman correlations.
 - Evaluate MAE, RMSE, and mean bias.
 - Validate directional agreement.
-- Handle exact zero-valued estimates explicitly as unresolved.
+- Handle exact zero-valued estimates explicitly as unresolved in directional comparisons.
 
 ### Functional Enrichment
 
@@ -171,8 +173,18 @@ The project uses published normalized expression data and supplementary differen
 - Save enrichment response data and generated enrichment tables.
 - Investigate ROS-related and metal-homeostasis processes.
 - Extract and validate gene-to-term membership from saved enrichment responses.
+- Generate a gene-to-GO-term network visualization from validated membership records.
 
-The GO term-to-gene membership extraction workflow is implemented and validated. It reconstructs membership from the saved g:Profiler responses, checks the extracted records against the source data, and provides the input for the gene-term network visualization.
+The GO term-to-gene membership extraction workflow is implemented and validated. It reconstructs membership from saved g:Profiler responses, checks the extracted records against the source data, and provides input for the gene-term network visualization.
+
+### Regulatory Candidate Investigation
+
+- Reconstruct a manually curated 15-gene regulatory candidate panel.
+- Compare candidate-gene evidence across GSE24177 Limma results, GSE273926 normalized expression, and published Table S5 U results.
+- Generate a candidate-level summary and a sample-level expression table.
+- Keep descriptive expression comparisons separate from formal differential expression statistics.
+
+The SPL7 investigation is implemented as a standalone reproducible workflow in `src/analyze_spl7.py`. Its methods, outputs, validation, and limitations are documented in [SPL7 Analysis Documentation](docs/SPL7_ANALYSIS.md).
 
 ### Visualization and Reporting
 
@@ -202,7 +214,7 @@ The early drought comparison produced the following results:
 | Analysis Metric | Result |
 |---|---:|
 | Total analyzed probes | 21,461 |
-| Significant probes (Adjusted P-value < 0.05) | 192 |
+| Significant probes (adjusted P-value < 0.05) | 192 |
 | Upregulated probes | 108 |
 | Downregulated probes | 84 |
 | Probes with mapped gene identifiers | 21,389 |
@@ -218,7 +230,7 @@ The main output files are:
 
 ### Exploratory PCA
 
-The original exploratory PCA analysis explains:
+The original GSE24177 exploratory PCA analysis explains:
 
 | Principal Component | Explained Variance |
 |---|---:|
@@ -250,6 +262,26 @@ The primary undigested comparison contains:
 - 3 mild-drought samples.
 
 The primary comparison uses the undigested samples to support a more consistent comparison with the first dataset.
+
+The source workbook's expression values are retained as labeled in the publication's supplementary material. They are not reclassified as raw sequencing counts.
+
+### Exploratory Quality Control and PCA
+
+The GSE273926 exploratory workflow is implemented in `src/exploratory_analysis_gse273926.py`.
+
+It generates expression-distribution, sample-correlation, heatmap, and PCA outputs, together with sample-level QC and PCA group-summary tables. The PCA uses a full singular value decomposition solver for reproducibility.
+
+For the current six-sample primary comparison, the first two principal components explain approximately:
+
+| Principal Component | Explained Variance |
+|---|---:|
+| PC1 | 35.01% |
+| PC2 | 24.37% |
+| Combined | 59.38% |
+
+PCA is an exploratory summary of variation in the selected expression matrix. It does not by itself establish a biological mechanism or prove the presence of a batch effect. The experiment-round metadata is retained to support careful interpretation of sample-level patterns.
+
+The main outputs are saved under `results/GSE273926/`, with figures in `results/GSE273926/figures/`.
 
 ### Published Differential Expression Results
 
@@ -455,7 +487,7 @@ The 52 shared genes are classified as follows:
 | Downregulated in both studies | 16 |
 | Opposite directions | 7 |
 | Unresolved | 0 |
-| Total | 52 |
+| **Total** | **52** |
 
 ### Statistical Validation
 
@@ -541,7 +573,36 @@ The project includes reproducible workflows for generating the curated ROS/metal
 
 The copper-homeostasis analysis includes a curated 15-gene candidate panel. Its sample-level output preserves expression values from the six primary undigested samples.
 
-An additional exploratory investigation considers SPL7 (`AT5G18830`) as a potential regulatory candidate. Its current interpretation is documented in `docs/MANUAL_WORKFLOW_INVENTORY.md`; a standalone reproducible SPL7 analysis script remains a future task.
+### SPL7 and Regulatory Candidate Analysis
+
+The SPL7 (`AT5G18830`) investigation is implemented as a standalone reproducible workflow in `src/analyze_spl7.py`. It reconstructs a manually curated 15-gene candidate panel using GSE24177 Limma results, GSE273926 normalized expression, and published Table S5 U statistics.
+
+In the current reconstructed panel:
+
+- 15 candidate genes are included.
+- 11 candidates have matching GSE24177 Limma records.
+- 8 candidates are listed in the published Table S5 U results.
+
+SPL7 itself is not statistically significant in the current GSE24177 Day 1 Limma comparison (adjusted P-value 0.278884), and it is not listed in the published Table S5 U significant-gene set. Its GSE273926 drought/control normalized-expression ratio is descriptive and must not be interpreted as a differential-expression statistic. Therefore, SPL7 remains an exploratory regulatory candidate rather than a validated drought-response regulator in this analysis.
+
+The workflow produces:
+
+- `results/GSE273926/SPL7/spl7_regulatory_candidate_panel.csv`
+- `results/GSE273926/SPL7/spl7_candidate_sample_expression.csv`
+
+Run the analysis in validation/dry-run mode:
+
+```bash
+python src/analyze_spl7.py
+```
+
+Write the validated output files:
+
+```bash
+python src/analyze_spl7.py --write
+```
+
+See [SPL7 Analysis Documentation](docs/SPL7_ANALYSIS.md) for the complete methods, output definitions, test coverage, and limitations.
 
 The current enrichment responses, tables, and exploratory biological outputs are saved under:
 
@@ -597,7 +658,7 @@ These include:
 
 - Expression distribution.
 - Expression heatmap.
-- PCA by sample and experimental condition.
+- PCA by sample, experimental condition, and experiment round.
 - Sample correlation.
 
 ### Cross-study Biological Comparison
@@ -626,138 +687,151 @@ PNG and SVG outputs are saved under:
 
 ## Project Structure
 
-The following tree shows the main project organization and selected important files. Some generated result files and intermediate outputs are omitted for readability.
+The structure below reflects the current project layout. Local R session files such as `.RData` and `.Rhistory` are intentionally omitted because they are session state rather than project source or reproducible analysis outputs. The empty local `data/raw/GSE273926/` directory is also omitted because an empty directory is not represented in a Git repository unless it contains a tracked placeholder file.
 
 ```text
 gene-expression-explorer/
-│
-├── data/
-│   ├── metadata/
-│   │   ├── GSE273926_all_RunInfo.csv
-│   │   ├── GSE273926_GEO_SRA_mapping.csv
-│   │   ├── GSE273926_leaf_transcriptome_membership.csv
-│   │   ├── GSE273926_sample_metadata.csv
-│   │   ├── GSE273926_selected_RunInfo.csv
-│   │   ├── GSE273926_selected_undigested_RunInfo.csv
-│   │   ├── GSE273926_sra_records.xml
-│   │   ├── GSE273926_sra_search.json
-│   │   ├── PMC11982798_s3_listing.xml
-│   │   └── sample_metadata.csv
-│   │
-│   ├── processed/
-│   │   ├── GSE24177_expression.csv
-│   │   └── GSE273926/
-│   │       ├── GSE273926_normalized_counts_all_samples.csv
-│   │       └── GSE273926_normalized_counts_undigested.csv
-│   │
-│   ├── raw/
-│   │   ├── GSE24177_series_matrix.txt.gz
-│   │   └── GPL10948_family.soft.gz
-│   │
-│   ├── supplementary/
-│   │   └── GSE273926/
-│   │       ├── GSE273926_TenorioBerrio_2024_processed.xlsx
-│   │       ├── NPH-246-840-s001.xlsx
-│   │       └── NPH-246-840-s010.xlsx
-│   │
-│   └── README.md
-│
-├── docs/
-│   ├── CROSS_STUDY_ANALYSIS.md
-│   ├── MANUAL_WORKFLOW_INVENTORY.md
-│   └── ROADMAP.md
-│
-├── results/
-│   ├── cross_study/
-│   │   ├── GO_enrichment/
-│   │   │   ├── figures/
-│   │   │   │   ├── figure1_copper_ros_drought_signature.png
-│   │   │   │   ├── figure1_copper_ros_drought_signature.svg
-│   │   │   │   ├── figure2_go_bp_enrichment_gene_term_network.png
-│   │   │   │   └── figure2_go_bp_enrichment_gene_term_network.svg
-│   │   │   ├── conserved_45_GO_BP_enrichment.csv
-│   │   │   ├── conserved_45_GO_BP_response.json
-│   │   │   ├── copper_homeostasis_regulon_comparison.csv
-│   │   │   ├── copper_homeostasis_sample_level.csv
-│   │   │   ├── core_ROS_metal_genes.csv
-│   │   │   ├── GO_BP_gene_input_validation.csv
-│   │   │   ├── GO_BP_run_summary.csv
-│   │   │   ├── GO_BP_term_gene_membership.csv
-│   │   │   ├── shared_down_16_GO_BP_enrichment.csv
-│   │   │   ├── shared_down_16_GO_BP_response.json
-│   │   │   ├── shared_up_29_GO_BP_enrichment.csv
-│   │   │   └── shared_up_29_GO_BP_response.json
-│   │   │
-│   │   ├── common_tested_gene_universe.csv
-│   │   ├── conserved_drought_signature_45_genes.csv
-│   │   ├── cross_study_overlap_summary.csv
-│   │   ├── cross_study_statistical_validation.csv
-│   │   ├── discordant_drought_genes_7.csv
-│   │   ├── shared_downregulated_drought_genes_16.csv
-│   │   ├── shared_upregulated_drought_genes_29.csv
-│   │   └── significant_drought_genes_shared.csv
-│   │
-│   ├── figures/
-│   │   ├── expression_distribution.png
-│   │   ├── expression_heatmap.png
-│   │   ├── mean_expression.png
-│   │   ├── pca_samples.png
-│   │   ├── sample_correlation.png
-│   │   └── top_drought_genes.png
-│   │
-│   ├── GSE273926/
-│   │   ├── article_reference/
-│   │   │   ├── article_table_s4.csv
-│   │   │   ├── article_table_s5_U.csv
-│   │   │   ├── article_table_s5_D.csv
-│   │   │   ├── article_table_s5_FD.csv
-│   │   │   └── log2FC_estimator_validation.csv
-│   │   ├── figures/
-│   │   ├── GSE273926_log2_normalized_expression.csv
-│   │   ├── GSE273926_QC_PCA_summary.md
-│   │   ├── pca_coordinates.csv
-│   │   ├── pca_group_summary.csv
-│   │   └── sample_qc_summary.csv
-│   │
-│   ├── limma_early_drought_annotated.csv
-│   └── limma_early_drought_results.csv
-│
-├── src/
-│   ├── annotate_drought_results.py
-│   ├── build_copper_homeostasis_tables.py
-│   ├── build_ros_metal_gene_table.py
-│   ├── cross_study_analysis.py
-│   ├── data_loader.py
-│   ├── exploratory_analysis.py
-│   ├── exploratory_analysis_gse273926.py
-│   ├── extract_go_term_membership.py
-│   ├── extract_gse273926_supplementary.py
-│   ├── geo_data_loader.py
-│   ├── go_enrichment_cross_study.py
-│   ├── limma_early_drought.R
-│   ├── plot_copper_ros_drought_figure.py
-│   ├── plot_drought_results.py
-│   ├── plot_go_bp_figure.py
-│   ├── prepare_gse273926.py
-│   ├── validate_geo_dataset.py
-│   └── validate_log2fc_estimators.py
-│
-├── tests/
-│   ├── test_build_copper_homeostasis_tables.py
-│   ├── test_build_ros_metal_gene_table.py
-│   ├── test_cross_study_analysis.py
-│   ├── test_data_loader.py
-│   ├── test_extract_go_term_membership.py
-│   ├── test_extract_gse273926_supplementary.py
-│   ├── test_plot_go_bp_figure.py
-│   ├── test_prepare_gse273926.py
-│   ├── test_validate_geo_dataset.py
-│   └── test_validate_log2fc_estimators.py
-│
-├── .gitignore
-├── install_r_dependencies.R
-├── README.md
-└── requirements.txt
+|-- data/
+|   |-- metadata/
+|   |   |-- GSE273926_all_RunInfo.csv
+|   |   |-- GSE273926_GEO_SRA_mapping.csv
+|   |   |-- GSE273926_leaf_transcriptome_membership.csv
+|   |   |-- GSE273926_sample_metadata.csv
+|   |   |-- GSE273926_selected_RunInfo.csv
+|   |   |-- GSE273926_selected_undigested_RunInfo.csv
+|   |   |-- GSE273926_sra_records.xml
+|   |   |-- GSE273926_sra_search.json
+|   |   |-- PMC11982798_s3_listing.xml
+|   |   \-- sample_metadata.csv
+|   |-- processed/
+|   |   |-- GSE273926/
+|   |   |   |-- GSE273926_normalized_counts_all_samples.csv
+|   |   |   \-- GSE273926_normalized_counts_undigested.csv
+|   |   \-- GSE24177_expression.csv
+|   |-- raw/
+|   |   |-- GPL10948_family.soft.gz
+|   |   \-- GSE24177_series_matrix.txt.gz
+|   |-- supplementary/
+|   |   \-- GSE273926/
+|   |       |-- GSE273926_TenorioBerrio_2024_processed.xlsx
+|   |       |-- NPH-246-840-s001.xlsx
+|   |       \-- NPH-246-840-s010.xlsx
+|   \-- README.md
+|-- docs/
+|   |-- CROSS_STUDY_ANALYSIS.md
+|   |-- MANUAL_WORKFLOW_INVENTORY.md
+|   |-- ROADMAP.md
+|   \-- SPL7_ANALYSIS.md
+|-- results/
+|   |-- cross_study/
+|   |   |-- GO_enrichment/
+|   |   |   |-- figures/
+|   |   |   |   |-- figure1_copper_ros_drought_signature.png
+|   |   |   |   |-- figure1_copper_ros_drought_signature.svg
+|   |   |   |   |-- figure2_go_bp_enrichment_gene_term_network.png
+|   |   |   |   \-- figure2_go_bp_enrichment_gene_term_network.svg
+|   |   |   |-- conserved_45_GO_BP_enrichment.csv
+|   |   |   |-- conserved_45_GO_BP_response.json
+|   |   |   |-- copper_homeostasis_regulon_comparison.csv
+|   |   |   |-- copper_homeostasis_sample_level.csv
+|   |   |   |-- core_ROS_metal_genes.csv
+|   |   |   |-- GO_BP_gene_input_validation.csv
+|   |   |   |-- GO_BP_run_summary.csv
+|   |   |   |-- GO_BP_term_gene_membership.csv
+|   |   |   |-- shared_down_16_GO_BP_enrichment.csv
+|   |   |   |-- shared_down_16_GO_BP_response.json
+|   |   |   |-- shared_up_29_GO_BP_enrichment.csv
+|   |   |   \-- shared_up_29_GO_BP_response.json
+|   |   |-- common_tested_gene_universe.csv
+|   |   |-- conserved_drought_signature_45_genes.csv
+|   |   |-- cross_study_overlap_summary.csv
+|   |   |-- cross_study_statistical_validation.csv
+|   |   |-- discordant_drought_genes_7.csv
+|   |   |-- shared_downregulated_drought_genes_16.csv
+|   |   |-- shared_upregulated_drought_genes_29.csv
+|   |   \-- significant_drought_genes_shared.csv
+|   |-- figures/
+|   |   |-- .gitkeep
+|   |   |-- expression_distribution.png
+|   |   |-- expression_heatmap.png
+|   |   |-- mean_expression.png
+|   |   |-- pca_samples.png
+|   |   |-- sample_correlation.png
+|   |   \-- top_drought_genes.png
+|   |-- GSE273926/
+|   |   |-- article_reference/
+|   |   |   |-- article_table_s4.csv
+|   |   |   |-- article_table_s5_D.csv
+|   |   |   |-- article_table_s5_direction_comparison.csv
+|   |   |   |-- article_table_s5_FD.csv
+|   |   |   |-- article_table_s5_summary.csv
+|   |   |   |-- article_table_s5_U.csv
+|   |   |   |-- article_table_s5_U_vs_D.csv
+|   |   |   |-- article_table_s5_U_vs_FD.csv
+|   |   |   |-- D_estimator_direction_differences.csv
+|   |   |   |-- D_published_vs_estimated_log2FC.csv
+|   |   |   |-- FD_estimator_direction_differences.csv
+|   |   |   |-- FD_published_vs_estimated_log2FC.csv
+|   |   |   |-- log2FC_estimator_validation.csv
+|   |   |   |-- table_s4_sample_mapping.csv
+|   |   |   |-- U_701_direction_from_tableS4.csv
+|   |   |   |-- U_701_direction_reconstruction_summary.csv
+|   |   |   |-- U_published_vs_estimated_log2FC.csv
+|   |   |   \-- U_vs_D_opposite_direction_genes.csv
+|   |   |-- figures/
+|   |   |   |-- expression_distribution.png
+|   |   |   |-- expression_heatmap.png
+|   |   |   |-- pca_samples.png
+|   |   |   |-- pca_samples_condition_and_round.png
+|   |   |   \-- sample_correlation.png
+|   |   |-- SPL7/
+|   |   |   |-- spl7_candidate_sample_expression.csv
+|   |   |   \-- spl7_regulatory_candidate_panel.csv
+|   |   |-- GSE273926_log2_normalized_expression.csv
+|   |   |-- GSE273926_QC_PCA_summary.md
+|   |   |-- pca_coordinates.csv
+|   |   |-- pca_group_summary.csv
+|   |   \-- sample_qc_summary.csv
+|   |-- limma_early_drought_annotated.csv
+|   \-- limma_early_drought_results.csv
+|-- src/
+|   |-- analyze_spl7.py
+|   |-- annotate_drought_results.py
+|   |-- build_copper_homeostasis_tables.py
+|   |-- build_ros_metal_gene_table.py
+|   |-- cross_study_analysis.py
+|   |-- data_loader.py
+|   |-- exploratory_analysis.py
+|   |-- exploratory_analysis_gse273926.py
+|   |-- extract_go_term_membership.py
+|   |-- extract_gse273926_supplementary.py
+|   |-- geo_data_loader.py
+|   |-- go_enrichment_cross_study.py
+|   |-- limma_early_drought.R
+|   |-- plot_copper_ros_drought_figure.py
+|   |-- plot_drought_results.py
+|   |-- plot_go_bp_figure.py
+|   |-- prepare_gse273926.py
+|   |-- validate_geo_dataset.py
+|   \-- validate_log2fc_estimators.py
+|-- tests/
+|   |-- test_analyze_spl7.py
+|   |-- test_build_copper_homeostasis_tables.py
+|   |-- test_build_ros_metal_gene_table.py
+|   |-- test_cross_study_analysis.py
+|   |-- test_data_loader.py
+|   |-- test_exploratory_analysis_gse273926.py
+|   |-- test_extract_go_term_membership.py
+|   |-- test_extract_gse273926_supplementary.py
+|   |-- test_plot_go_bp_figure.py
+|   |-- test_prepare_gse273926.py
+|   |-- test_validate_geo_dataset.py
+|   \-- test_validate_log2fc_estimators.py
+|-- .gitignore
+|-- install_r_dependencies.R
+|-- project_structure.txt
+|-- README.md
+\-- requirements.txt
 ```
 
 The `data/` directory contains source data, supplementary files, metadata, and processed expression matrices.
@@ -880,6 +954,18 @@ The installation script uses Bioconductor package management to install the requ
 
 Run the following commands from the repository root.
 
+### Centralized Configuration
+
+The project includes an initial centralized configuration system:
+
+- `config/project_config.json` stores dataset paths, sample definitions, and selected analysis parameters.
+- `src/project_config.py` loads and validates the configuration and resolves project-relative paths.
+- `src/prepare_gse273926.py` currently uses this configuration system for GSE273926 data preparation.
+
+The configuration system is being integrated incrementally. Not all analysis scripts use it yet, and the project does not currently provide a fully automated end-to-end pipeline.
+
+Run analysis scripts from the repository root so that project-relative paths are resolved consistently.
+
 ### GSE24177 Workflow
 
 **Step 1: Prepare the GEO Dataset**
@@ -940,9 +1026,7 @@ python src/prepare_gse273926.py
 python src/exploratory_analysis_gse273926.py
 ```
 
-The exploratory analysis generates descriptive statistics, quality-control results, and sample-level visualizations.
-
-It should not be interpreted as a replacement for formal differential expression analysis.
+The exploratory analysis generates descriptive statistics, quality-control results, PCA summaries, and sample-level visualizations. It should not be interpreted as a replacement for formal differential expression analysis.
 
 **Step 3: Extract and Validate Supplementary Tables**
 
@@ -966,6 +1050,20 @@ After reviewing the existing-output comparison:
 
 ```bash
 python src/validate_log2fc_estimators.py --write
+```
+
+**Step 5: Run the SPL7 Regulatory Candidate Analysis**
+
+Run the validation/dry-run workflow:
+
+```bash
+python src/analyze_spl7.py
+```
+
+After reviewing the reconstructed candidate tables, write the outputs:
+
+```bash
+python src/analyze_spl7.py --write
 ```
 
 ### Cross-study Workflow
@@ -1126,6 +1224,18 @@ To execute only the copper-homeostasis table tests:
 python -m unittest discover -s tests -p "test_build_copper_homeostasis_tables.py" -v
 ```
 
+To execute only the GSE273926 exploratory analysis and PCA tests:
+
+```bash
+python -m unittest discover -s tests -p "test_exploratory_analysis_gse273926.py" -v
+```
+
+To execute only the SPL7 analysis tests:
+
+```bash
+python -m unittest discover -s tests -p "test_analyze_spl7.py" -v
+```
+
 To check Python syntax:
 
 ```bash
@@ -1144,7 +1254,7 @@ python -m pip check
 |---|---:|
 | Cross-study analysis | 17 |
 | Data loader | 5 |
-| GSE273926 preparation | 18 |
+| GSE273926 preparation | 19 |
 | GEO dataset validation | 8 |
 | Supplementary S4/S5 extraction | 23 |
 | Log2FC estimator validation | 35 |
@@ -1152,22 +1262,25 @@ python -m pip check
 | GO:BP figure generation | 8 |
 | ROS/metal gene table generation | 15 |
 | Copper-homeostasis table generation | 23 |
-| **Total** | **164** |
+| GSE273926 exploratory analysis and PCA | 11 |
+| SPL7 analysis | 8 |
+| **Total** | **184** |
 
-**All 164 unit tests passed in the latest verified full test run on November 10, 2026.**
+**All 184 unit tests passed in the latest verified full test run on November 18, 2026.**
 
 The test suite covers:
 
 - Expression data loading and validation.
-- GSE273926 data preparation.
+- GSE273926 data preparation and metadata validation.
 - Supplementary S4/S5 extraction and validation.
 - GEO sample metadata validation.
-- Cross-study statistical calculations.
-- Log2FC estimator reconstruction.
-- Directional classification and zero-value handling.
+- Cross-study statistical calculations and output comparisons.
+- Log2FC estimator reconstruction, directional classification, and zero-value handling.
 - GO term-to-gene membership reconstruction and validation.
 - Figure 2 input and output validation.
 - ROS/metal and copper-homeostasis table reconstruction.
+- GSE273926 exploratory analysis, PCA metadata handling, and PCA group summaries.
+- SPL7 and the curated 15-gene regulatory candidate panel.
 - Existing-output comparison and unexpected-difference detection.
 
 Synthetic datasets are used where appropriate. The unit tests are designed to run locally without requiring new GEO downloads or network requests.
@@ -1193,10 +1306,11 @@ The following principles are maintained:
 - Biological interpretations should be validated using independent datasets.
 - Research novelty must be assessed against existing scientific literature.
 - Exact zero effect estimates must not be silently assigned to either upregulated or downregulated categories.
+- Descriptive candidate-gene expression ratios must not be presented as formal differential expression statistics.
 
 The current cross-study identifier universe requires further validation against the complete tested-gene sets from both studies.
 
-The current biological findings are exploratory and should not be presented as experimentally validated mechanisms.
+The current biological findings are exploratory and should not be presented as experimentally validated mechanisms. In particular, the SPL7 candidate analysis identifies a reproducible candidate panel but does not establish SPL7 as a statistically significant drought-response regulator in the comparisons currently available.
 
 The GO:BP enrichment responses, enrichment tables, and gene-to-term membership table are saved. The membership extraction and Figure 2 generation workflows have dedicated unit tests.
 
@@ -1206,12 +1320,13 @@ The biological interpretation remains exploratory and depends on the selected ge
 
 ## Development Roadmap
 
-The project is under active development.
+The project is under active development. The roadmap is maintained in greater detail in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ### Phase 1 - Repository Engineering and Reproducibility
 
 - [x] GSE24177 analysis workflow.
 - [x] GSE273926 data preparation.
+- [x] GSE273926 exploratory analysis and PCA summaries.
 - [x] GSE273926 Supplementary Tables S4/S5 extraction workflow.
 - [x] Reconstruct and validate published versus estimated Log2FC outputs.
 - [x] Reconstruct directional agreement and explicitly handle zero-valued estimates.
@@ -1220,7 +1335,7 @@ The project is under active development.
 - [x] Recover reproducible ROS/metal candidate table generation.
 - [x] Recover reproducible copper-homeostasis table generation.
 - [x] Recover and document the exploratory SPL7/regulatory-gene investigation.
-- [ ] Implement a standalone reproducible SPL7 analysis script.
+- [x] Implement a standalone reproducible SPL7 analysis script.
 - [ ] Complete repository audit and data storage policy.
 - [ ] Develop an automated end-to-end analysis pipeline.
 - [ ] Add structured logging and error handling.
@@ -1237,19 +1352,28 @@ The project is under active development.
 - [x] Figure 2 plotting and input-validation tests.
 - [x] ROS/metal table generation tests.
 - [x] Copper-homeostasis table generation tests.
+- [x] GSE273926 exploratory analysis and PCA tests.
+- [x] Standalone SPL7 analysis tests.
 - [ ] Integration tests.
 - [ ] GitHub Actions continuous integration.
 
 Current verified test status:
 
-- **164 unit tests passing.**
+- **184 unit tests passing (November 18, 2026).**
 - 17 tests cover cross-study analysis.
+- 5 tests cover expression data loading.
+- 19 tests cover GSE273926 preparation.
+- 8 tests cover GEO dataset validation.
 - 23 tests cover Supplementary S4/S5 extraction.
 - 35 tests cover Log2FC estimator reconstruction and validation.
 - 12 tests cover GO term-to-gene membership extraction.
 - 8 tests cover Figure 2 generation.
 - 15 tests cover ROS/metal table generation.
 - 23 tests cover copper-homeostasis table generation.
+- 11 tests cover GSE273926 exploratory analysis and PCA.
+- 8 tests cover SPL7 analysis.
+
+Integration tests and GitHub Actions continuous integration remain planned.
 
 ### Phase 3 - Expanded Biological Analysis
 
